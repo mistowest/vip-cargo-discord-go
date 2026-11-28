@@ -47,7 +47,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
   if err:=setSetting(a.db,"panel_title",sub.Options[0].StringValue());err!=nil{a.respond(i,"Falha ao salvar título.",true);return}
   a.respond(i,"Título salvo. Use /vip painel para atualizar a vitrine.",true)
  case "canal":
-  if err:=setSetting(a.db,"panel_channel",sub.Options[0].ChannelValue(s).ID);err!=nil{a.respond(i,"Falha ao salvar canal.",true);return}
+  if err:=setSetting(a.db,"panel_channel",sub.Options[0].ChannelValue(a.session).ID);err!=nil{a.respond(i,"Falha ao salvar canal.",true);return}
   a.respond(i,"Canal salvo. Use /vip painel para publicar ou atualizar a vitrine.",true)
  case "plano":
   key:=sub.Options[0].StringValue();p,ok:=findPlan(a.db,key);if !ok{a.respond(i,"Plano inválido.",true);return}
