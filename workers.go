@@ -43,7 +43,17 @@ func(a *App)activatePayment(rowID int64,userID,planKey,paymentID string){
 func(a *App)processApprovedRoleGrants(){
  if a.cfg.GuildID==""{return};rows,err:=a.db.Query("SELECT id,user_id,plan_key FROM payments WHERE status='approved' AND role_granted=0");if err!=nil{return}
  type grant struct{id int64;user,plan string};var list []grant;for rows.Next(){var g grant;if rows.Scan(&g.id,&g.user,&g.plan)==nil{list=append(list,g)}};rows.Close()
- for _,g:=range list{roleID:=a.cfg.VIPRoleIDs[g.plan];if roleID==""{continue};if err:=a.session.GuildMemberRoleAdd(a.cfg.GuildID,g.user,roleID);err!=nil{continue}
+ for _,g:=range list{
+  roleID:=a.cfg.VIPRoleIDs[g.plan];if roleID==""{continue}
+  // Grant only if this exact plan still has an active entitlement.
+  var expires sql.NullString
+  err:=a.db.QueryRow("SELECT expires_at FROM vip_entitlements WHERE user_id=? AND plan_key=?",g.user,g.plan).Scan(&expires)
+  if err!=nil{continue}
+  if expires.Valid{
+   parsed,e:=time.Parse("2006-01-02 15:04:05",expires.String);if e!=nil{parsed,e=time.Parse(time.RFC3339,expires.String)}
+   if e!=nil||!parsed.After(time.Now().UTC()){continue}
+  }
+  if err:=a.session.GuildMemberRoleAdd(a.cfg.GuildID,g.user,roleID);err!=nil{continue}
   p,ok:=findPlan(a.db,g.plan);label:="VIP";if ok{label=p.Name};if dm,err:=a.session.UserChannelCreate(g.user);err==nil{_,_=a.session.ChannelMessageSend(dm.ID,"Pagamento aprovado! Seu cargo "+label+" foi liberado no servidor.")}
   _,_=a.db.Exec("UPDATE payments SET role_granted=1 WHERE id=? AND status='approved'",g.id)
  }
