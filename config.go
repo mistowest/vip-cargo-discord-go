@@ -13,7 +13,7 @@ type Config struct {
 	GuildID string
 	AdminRoleID string
 	MercadoPagoToken string
-	VIPRoleID string
+	VIPRoleIDs map[string]string
 	VIPChannelID string
 	DatabasePath string
 	PollInterval time.Duration
@@ -27,7 +27,7 @@ func LoadConfig() Config {
 		GuildID: os.Getenv("DISCORD_GUILD_ID"),
 		AdminRoleID: os.Getenv("DISCORD_ADMIN_ROLE_ID"),
 		MercadoPagoToken: os.Getenv("MP_ACCESS_TOKEN"),
-		VIPRoleID: os.Getenv("VIP_ROLE_ID"),
+		VIPRoleIDs: map[string]string{\n   "monthly": os.Getenv("VIP_ROLE_MONTHLY_ID"),\n   "quarterly": os.Getenv("VIP_ROLE_QUARTERLY_ID"),\n   "annual": os.Getenv("VIP_ROLE_ANNUAL_ID"),\n   "lifetime": os.Getenv("VIP_ROLE_LIFETIME_ID"),\n  },
 		VIPChannelID: os.Getenv("VIP_CHANNEL_ID"),
 		DatabasePath: envOr("DATABASE_PATH", "./data/vip.db"),
 		PollInterval: durationOr("POLL_INTERVAL", 10*time.Second),
