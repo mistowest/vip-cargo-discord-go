@@ -1,9 +1,11 @@
 package main
 
 import (
+ "database/sql"
  "fmt"
  "net/url"
  "strings"
+ "time"
 
  "github.com/bwmarrin/discordgo"
 )
@@ -17,6 +19,7 @@ func (a *App) registerCommands() error {
  planOpt:=opt(discordgo.ApplicationCommandOptionString,"plano","Plano que deseja editar",true);planOpt.Choices=planChoices
 
  panel:=opt(discordgo.ApplicationCommandOptionSubCommand,"painel","Publicar ou atualizar o painel VIP",false)
+ status:=opt(discordgo.ApplicationCommandOptionSubCommand,"status","Consultar seu acesso VIP",false)
  desc:=opt(discordgo.ApplicationCommandOptionSubCommand,"descricao","Alterar a descrição do painel",false)
  desc.Options=[]*discordgo.ApplicationCommandOption{opt(discordgo.ApplicationCommandOptionString,"texto","Nova descrição",true)}
  title:=opt(discordgo.ApplicationCommandOptionSubCommand,"titulo","Alterar o título do painel",false)
@@ -36,7 +39,7 @@ func (a *App) registerCommands() error {
   opt(discordgo.ApplicationCommandOptionNumber,"preco_original","Preço original em reais",false),
   opt(discordgo.ApplicationCommandOptionInteger,"dias","Duração em dias; 0 significa vitalício",false),
  }
- cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,desc,title,channel,imageCmd,plan}}
+ cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,status,desc,title,channel,imageCmd,plan}}
  _,err:=a.session.ApplicationCommandCreate(a.session.State.User.ID,a.cfg.GuildID,cmd)
  return err
 }
@@ -128,4 +131,18 @@ func (a *App) respond(i *discordgo.InteractionCreate,msg string,ephemeral bool) 
 }
 func (a *App) editPurchaseResponse(i *discordgo.InteractionCreate,msg string) {
  _,_=a.session.InteractionResponseEdit(i.Interaction,&discordgo.WebhookEdit{Content:&msg})
+}
+
+func (a *App) showVIPStatus(i *discordgo.InteractionCreate) {
+ if i.Member==nil||i.Member.User==nil{a.respond(i,"Não consegui identificar sua conta.",true);return}
+ var expiry sql.NullString
+ err:=a.db.QueryRow("SELECT expires_at FROM vip_members WHERE user_id=?",i.Member.User.ID).Scan(&expiry)
+ if err==sql.ErrNoRows{a.respond(i,"Você não possui um VIP ativo.",true);return}
+ if err!=nil{a.respond(i,"Não consegui consultar seu status VIP.",true);return}
+ if !expiry.Valid{a.respond(i,"Seu VIP está ativo: **Vitalício**.",true);return}
+ parsed,err:=time.Parse("2006-01-02 15:04:05",expiry.String)
+ if err!=nil{parsed,err=time.Parse(time.RFC3339,expiry.String)}
+ if err!=nil{a.respond(i,"Seu VIP está ativo, mas não consegui interpretar a validade salva.",true);return}
+ if time.Now().After(parsed){a.respond(i,"Seu VIP expirou. Você pode renovar pelo painel.",true);return}
+ a.respond(i,"Seu VIP está ativo até **"+parsed.UTC().Format("02/01/2006 15:04 UTC")+"**.",true)
 }
