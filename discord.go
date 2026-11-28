@@ -91,6 +91,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
    case "descricao":p.Description=o.StringValue()
    case "preco":p.PriceCents=int(o.FloatValue()*100+0.5)
    case "preco_original":p.OriginalCents=int(o.FloatValue()*100+0.5)
+   case "dias":p.Days=int(o.IntValue())
    }
   }
   if p.Days<0||p.PriceCents<1||p.OriginalCents<p.PriceCents{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
