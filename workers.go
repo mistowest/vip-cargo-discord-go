@@ -56,6 +56,7 @@ func (a *App) activatePayment(rowID int64,userID,planKey,paymentID string) {
   now:=time.Now().UTC()
   var old sql.NullString
   scanErr:=tx.QueryRow("SELECT expires_at FROM vip_members WHERE user_id=?",userID).Scan(&old)
+  if scanErr==nil&&!old.Valid { _=tx.Commit();return }
   if scanErr==nil&&old.Valid {
    if parsed,e:=time.Parse("2006-01-02 15:04:05",old.String);e==nil&&parsed.After(now){now=parsed}
    if parsed,e:=time.Parse(time.RFC3339,old.String);e==nil&&parsed.After(now){now=parsed}
