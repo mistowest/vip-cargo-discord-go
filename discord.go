@@ -34,6 +34,7 @@ func (a *App) registerCommands() error {
   opt(discordgo.ApplicationCommandOptionString,"descricao","Descrição do plano",false),
   opt(discordgo.ApplicationCommandOptionNumber,"preco","Preço promocional em reais",false),
   opt(discordgo.ApplicationCommandOptionNumber,"preco_original","Preço original em reais",false),
+  opt(discordgo.ApplicationCommandOptionInteger,"dias","Duração em dias; 0 significa vitalício",false),
  }
  cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,desc,title,channel,imageCmd,plan}}
  _,err:=a.session.ApplicationCommandCreate(a.session.State.User.ID,a.cfg.GuildID,cmd)
@@ -88,9 +89,9 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
    case "preco_original":p.OriginalCents=int(o.FloatValue()*100+0.5)
    }
   }
-  if p.PriceCents<1||p.OriginalCents<p.PriceCents{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
+  if p.Days<0||p.PriceCents<1||p.OriginalCents<p.PriceCents{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
   prefix:="plan."+p.Key+"."
-  values:=map[string]string{"name":p.Name,"description":p.Description,"price":fmt.Sprint(p.PriceCents),"original":fmt.Sprint(p.OriginalCents)}
+  values:=map[string]string{"name":p.Name,"description":p.Description,"price":fmt.Sprint(p.PriceCents),"original":fmt.Sprint(p.OriginalCents),"days":fmt.Sprint(p.Days)}
   for key,value:=range values {if err:=setSetting(a.db,prefix+key,value);err!=nil{a.respond(i,"Falha ao salvar configuração do plano.",true);return}}
   a.respond(i,"Plano atualizado. Use /vip painel para atualizar a vitrine.",true)
  }
