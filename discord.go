@@ -50,6 +50,6 @@ func (a *App) isAdmin(i *discordgo.InteractionCreate) bool {
  return false
 }
 func (a *App) respond(i *discordgo.InteractionCreate,msg string,ephemeral bool) {
- flags:=discordgo.MessageFlags(0);if ephemeral{flags=discordgo.MessageFlagsEphemeral}
+ flags:=0;if ephemeral{flags=discordgo.MessageFlagsEphemeral}
  _=a.session.InteractionRespond(i.Interaction,&discordgo.InteractionResponse{Type:discordgo.InteractionResponseChannelMessageWithSource,Data:&discordgo.InteractionResponseData{Content:msg,Flags:flags}})
 }
