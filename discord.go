@@ -66,10 +66,12 @@ func (a *App) onInteraction(s *discordgo.Session,i *discordgo.InteractionCreate)
 func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.ApplicationCommandInteractionDataOption) {
  switch sub.Name {
  case "descricao":
-  if err:=setSetting(a.db,"panel_description",sub.Options[0].StringValue());err!=nil{a.respond(i,"Falha ao salvar descrição.",true);return}
+  textValue:=sub.Options[0].StringValue();if len(textValue)>2500{a.respond(i,"A descrição principal deve ter até 2500 caracteres.",true);return}
+  if err:=setSetting(a.db,"panel_description",textValue);err!=nil{a.respond(i,"Falha ao salvar descrição.",true);return}
   a.respond(i,"Descrição salva. Use /vip painel para atualizar a vitrine.",true)
  case "titulo":
-  if err:=setSetting(a.db,"panel_title",sub.Options[0].StringValue());err!=nil{a.respond(i,"Falha ao salvar título.",true);return}
+  textValue:=sub.Options[0].StringValue();if len(textValue)>200{a.respond(i,"O título deve ter até 200 caracteres.",true);return}
+  if err:=setSetting(a.db,"panel_title",textValue);err!=nil{a.respond(i,"Falha ao salvar título.",true);return}
   a.respond(i,"Título salvo. Use /vip painel para atualizar a vitrine.",true)
  case "canal":
   selected:=sub.Options[0].ChannelValue(a.session)
@@ -94,7 +96,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
    case "dias":p.Days=int(o.IntValue())
    }
   }
-  if p.Days<0||p.PriceCents<1||p.OriginalCents<p.PriceCents{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
+  if len(p.Name)>80||len(p.Description)>500||p.Days<0||p.PriceCents<1||p.PriceCents>100000000||p.OriginalCents<p.PriceCents||p.OriginalCents>100000000{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
   prefix:="plan."+p.Key+"."
   values:=map[string]string{"name":p.Name,"description":p.Description,"price":fmt.Sprint(p.PriceCents),"original":fmt.Sprint(p.OriginalCents),"days":fmt.Sprint(p.Days)}
   for key,value:=range values {if err:=setSetting(a.db,prefix+key,value);err!=nil{a.respond(i,"Falha ao salvar configuração do plano.",true);return}}
@@ -103,7 +105,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
 }
 func (a *App) publishPanel(i *discordgo.InteractionCreate) {
  desc:=setting(a.db,"panel_description","Escolha seu plano VIP e conclua o pagamento com segurança pelo Mercado Pago.")
- embed:=&discordgo.MessageEmbed{Title:setting(a.db,"panel_title","Planos VIP"),Description:desc,Color:0x6D4AFF}
+ embed:=&discordgo.MessageEmbed{Title:setting(a.db,"panel_title","Planos VIP"),Description:desc,Color:0x6D4AFF,Footer:&discordgo.MessageEmbedFooter{Text:"Checkout seguro via Mercado Pago"}}
  if imageURL:=setting(a.db,"panel_image","");imageURL!="" {embed.Image=&discordgo.MessageEmbedImage{URL:imageURL}}
  plans:=plansFromDB(a.db)
  for _,p:=range plans {priceLine:="**"+money(p.PriceCents)+"**";if p.OriginalCents>p.PriceCents{priceLine="~~"+money(p.OriginalCents)+"~~ "+priceLine};embed.Fields=append(embed.Fields,&discordgo.MessageEmbedField{Name:p.Name,Value:priceLine+"\n"+p.Description,Inline:false})}
