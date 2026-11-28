@@ -37,7 +37,7 @@ func (a *App) registerCommands() error {
   opt(discordgo.ApplicationCommandOptionString,"descricao","Descrição do plano",false),
   opt(discordgo.ApplicationCommandOptionNumber,"preco","Preço promocional em reais",false),
   opt(discordgo.ApplicationCommandOptionNumber,"preco_original","Preço original em reais",false),
-  opt(discordgo.ApplicationCommandOptionInteger,"dias","Duração em dias; 0 significa vitalício",false),
+  opt(discordgo.ApplicationCommandOptionInteger,"dias","Duração do plano em dias (mínimo 1)",false),
  }
  cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,status,desc,title,channel,imageCmd,plan}}
  _,err:=a.session.ApplicationCommandCreate(a.session.State.User.ID,a.cfg.GuildID,cmd)
@@ -96,7 +96,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
    case "dias":p.Days=int(o.IntValue())
    }
   }
-  if len(p.Name)>80||len(p.Description)>500||p.Days<0||p.PriceCents<1||p.PriceCents>100000000||p.OriginalCents<p.PriceCents||p.OriginalCents>100000000{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
+  if len(p.Name)>80||len(p.Description)>500||p.Days<1||p.PriceCents<1||p.PriceCents>100000000||p.OriginalCents<p.PriceCents||p.OriginalCents>100000000{a.respond(i,"O preço promocional deve ser maior que zero e não pode superar o preço original.",true);return}
   prefix:="plan."+p.Key+"."
   values:=map[string]string{"name":p.Name,"description":p.Description,"price":fmt.Sprint(p.PriceCents),"original":fmt.Sprint(p.OriginalCents),"days":fmt.Sprint(p.Days)}
   for key,value:=range values {if err:=setSetting(a.db,prefix+key,value);err!=nil{a.respond(i,"Falha ao salvar configuração do plano.",true);return}}
@@ -147,7 +147,7 @@ func (a *App) showVIPStatus(i *discordgo.InteractionCreate) {
   var key string;var expiry sql.NullString
   if rows.Scan(&key,&expiry)!=nil{continue}
   plan,ok:=findPlan(a.db,key);name:=key;if ok{name=plan.Name}
-  if !expiry.Valid{lines=append(lines,"**"+name+"** — Vitalício");continue}
+  if !expiry.Valid{lines=append(lines,"**"+name+"** — acesso permanente (registro anterior)");continue}
   parsed,e:=time.Parse("2006-01-02 15:04:05",expiry.String);if e!=nil{parsed,e=time.Parse(time.RFC3339,expiry.String)}
   if e!=nil{lines=append(lines,"**"+name+"** — validade não identificada");continue}
   if time.Now().After(parsed){continue}
