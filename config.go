@@ -28,7 +28,6 @@ func LoadConfig() Config {
    "monthly":os.Getenv("VIP_ROLE_MONTHLY_ID"),
    "quarterly":os.Getenv("VIP_ROLE_QUARTERLY_ID"),
    "annual":os.Getenv("VIP_ROLE_ANNUAL_ID"),
-   "lifetime":os.Getenv("VIP_ROLE_LIFETIME_ID"),
   },
   VIPChannelID:os.Getenv("VIP_CHANNEL_ID"),
   DatabasePath:envOr("DATABASE_PATH","./data/vip.db"),
