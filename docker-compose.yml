@@ -1,0 +1,11 @@
+services:
+  vip-bot:
+    build: .
+    container_name: vip-cargo-discord-go
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_PATH: /app/data/vip.db
+    volumes:
+      - ./data:/app/data
