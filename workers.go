@@ -57,10 +57,10 @@ func (a *App) checkPayment(rowID int64,userID,planKey,ref string) {
  }
 }
 func (a *App) activatePayment(rowID int64,userID,planKey,paymentID string) {
+ plan,ok:=findPlan(a.db,planKey);if !ok{return}
  tx,err:=a.db.Begin();if err!=nil{return};defer tx.Rollback()
  res,err:=tx.Exec("UPDATE payments SET status='approved',payment_id=? WHERE id=? AND status='pending'",paymentID,rowID);if err!=nil{return}
  changed,_:=res.RowsAffected();if changed==0{return}
- plan,ok:=findPlan(a.db,planKey);if !ok{return}
  if plan.Days==0 {
   _,err=tx.Exec("INSERT INTO vip_members(user_id,expires_at) VALUES(?,NULL) ON CONFLICT(user_id) DO UPDATE SET expires_at=NULL",userID)
  } else {
