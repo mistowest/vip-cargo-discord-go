@@ -1,0 +1,6 @@
+.env
+.git
+data
+*.db
+*.db-shm
+*.db-wal
