@@ -29,17 +29,15 @@ func(a *App)checkPayment(rowID int64,userID,planKey,ref string){
  for _,pay:=range result.Results{if pay.Status=="approved"&&pay.ExternalReference==ref&&pay.CurrencyID=="BRL"&&pay.TransactionAmount==float64(p.PriceCents)/100{a.activatePayment(rowID,userID,planKey,fmt.Sprint(pay.ID));return}}
 }
 func(a *App)activatePayment(rowID int64,userID,planKey,paymentID string){
- plan,ok:=findPlan(a.db,planKey);if !ok{return};tx,err:=a.db.Begin();if err!=nil{return};defer tx.Rollback()
+ plan,ok:=findPlan(a.db,planKey);if !ok||plan.Days<1{return}
+ tx,err:=a.db.Begin();if err!=nil{return};defer tx.Rollback()
  res,err:=tx.Exec("UPDATE payments SET status='approved',payment_id=? WHERE id=? AND status='pending'",paymentID,rowID);if err!=nil{return};changed,_:=res.RowsAffected();if changed==0{return}
- if plan.Days==0{_,err=tx.Exec("INSERT INTO vip_entitlements(user_id,plan_key,expires_at) VALUES(?,?,NULL) ON CONFLICT(user_id,plan_key) DO UPDATE SET expires_at=NULL",userID,planKey)
- }else{
-  now:=time.Now().UTC();var old sql.NullString
-  scanErr:=tx.QueryRow("SELECT expires_at FROM vip_entitlements WHERE user_id=? AND plan_key=?",userID,planKey).Scan(&old)
-  if scanErr==nil&&!old.Valid{_=tx.Commit();return}
-  if scanErr==nil&&old.Valid{if parsed,e:=time.Parse("2006-01-02 15:04:05",old.String);e==nil&&parsed.After(now){now=parsed};if parsed,e:=time.Parse(time.RFC3339,old.String);e==nil&&parsed.After(now){now=parsed}}
-  expiry:=now.Add(time.Duration(plan.Days)*24*time.Hour).Format("2006-01-02 15:04:05")
-  _,err=tx.Exec("INSERT INTO vip_entitlements(user_id,plan_key,expires_at) VALUES(?,?,?) ON CONFLICT(user_id,plan_key) DO UPDATE SET expires_at=excluded.expires_at",userID,planKey,expiry)
- }
+ now:=time.Now().UTC();var old sql.NullString
+ scanErr:=tx.QueryRow("SELECT expires_at FROM vip_entitlements WHERE user_id=? AND plan_key=?",userID,planKey).Scan(&old)
+ if scanErr==nil&&!old.Valid{_=tx.Commit();return}
+ if scanErr==nil&&old.Valid{if parsed,e:=time.Parse("2006-01-02 15:04:05",old.String);e==nil&&parsed.After(now){now=parsed};if parsed,e:=time.Parse(time.RFC3339,old.String);e==nil&&parsed.After(now){now=parsed}}
+ expiry:=now.Add(time.Duration(plan.Days)*24*time.Hour).Format("2006-01-02 15:04:05")
+ _,err=tx.Exec("INSERT INTO vip_entitlements(user_id,plan_key,expires_at) VALUES(?,?,?) ON CONFLICT(user_id,plan_key) DO UPDATE SET expires_at=excluded.expires_at",userID,planKey,expiry)
  if err!=nil{return};_=tx.Commit()
 }
 func(a *App)processApprovedRoleGrants(){
