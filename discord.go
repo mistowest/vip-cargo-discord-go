@@ -100,7 +100,7 @@ func (a *App) publishPanel(i *discordgo.InteractionCreate) {
  embed:=&discordgo.MessageEmbed{Title:setting(a.db,"panel_title","Planos VIP"),Description:desc,Color:0x6D4AFF}
  if imageURL:=setting(a.db,"panel_image","");imageURL!="" {embed.Image=&discordgo.MessageEmbedImage{URL:imageURL}}
  plans:=plansFromDB(a.db)
- for _,p:=range plans {embed.Fields=append(embed.Fields,&discordgo.MessageEmbedField{Name:p.Name,Value:fmt.Sprintf("~~%s~~ **%s**\n%s",money(p.OriginalCents),money(p.PriceCents),p.Description),Inline:false})}
+ for _,p:=range plans {priceLine:="**"+money(p.PriceCents)+"**";if p.OriginalCents>p.PriceCents{priceLine="~~"+money(p.OriginalCents)+"~~ "+priceLine};embed.Fields=append(embed.Fields,&discordgo.MessageEmbedField{Name:p.Name,Value:priceLine+"\n"+p.Description,Inline:false})}
  comps:=[]discordgo.MessageComponent{}
  for _,p:=range plans {comps=append(comps,discordgo.Button{Label:p.Name+" · "+money(p.PriceCents),Style:discordgo.PrimaryButton,CustomID:"buy:"+p.Key})}
  rows:=[]discordgo.MessageComponent{}
