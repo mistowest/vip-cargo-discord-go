@@ -21,6 +21,7 @@ func initDB(db *sql.DB) error {
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
  )`,
  `CREATE TABLE IF NOT EXISTS vip_members (user_id TEXT PRIMARY KEY, expires_at DATETIME)`,
+ `CREATE TABLE IF NOT EXISTS vip_entitlements (user_id TEXT NOT NULL, plan_key TEXT NOT NULL, expires_at DATETIME, PRIMARY KEY(user_id,plan_key))`,
  }
  for _,q:=range stmts {if _,err:=db.Exec(q);err!=nil{return err}}
  // Upgrade databases created by earlier versions.
