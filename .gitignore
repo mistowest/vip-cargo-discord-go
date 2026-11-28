@@ -1,0 +1,6 @@
+.env
+/data/
+/vip-cargo-discord-go
+*.db
+*.db-shm
+*.db-wal
