@@ -27,7 +27,7 @@ Os preços são editáveis pelo comando `/vip plano`.
 ## Configuração
 1. Copie `.env.example` para `.env`.
 2. Preencha `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_ADMIN_ROLE_ID`, `MP_ACCESS_TOKEN`, os quatro IDs de cargo VIP (`VIP_ROLE_MONTHLY_ID`, `VIP_ROLE_QUARTERLY_ID`, `VIP_ROLE_ANNUAL_ID`, `VIP_ROLE_LIFETIME_ID`) e `VIP_CHANNEL_ID`.
-3. Dê ao bot as permissões **Manage Roles**, **Send Messages**, **Embed Links** e **Use Application Commands**. Coloque o cargo do bot acima do cargo VIP.
+3. Dê ao bot as permissões **Manage Roles**, **Send Messages**, **Embed Links** e **Use Application Commands**. Coloque o cargo do bot acima de todos os cargos VIP. Configure um cargo diferente para cada plano; não reutilize o mesmo ID.
 4. Inicie com Docker Compose:
 
 ```sh
