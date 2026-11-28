@@ -1,5 +1,7 @@
 package main
 
+import "fmt"
+
 type Plan struct { Key, Name, Description string; Days int; PriceCents int; OriginalCents int }
 
 var defaultPlans = []Plan{
