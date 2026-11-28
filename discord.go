@@ -139,14 +139,21 @@ func (a *App) editPurchaseResponse(i *discordgo.InteractionCreate,msg string) {
 
 func (a *App) showVIPStatus(i *discordgo.InteractionCreate) {
  if i.Member==nil||i.Member.User==nil{a.respond(i,"Não consegui identificar sua conta.",true);return}
- var expiry sql.NullString
- err:=a.db.QueryRow("SELECT expires_at FROM vip_members WHERE user_id=?",i.Member.User.ID).Scan(&expiry)
- if err==sql.ErrNoRows{a.respond(i,"Você não possui um VIP ativo.",true);return}
+ rows,err:=a.db.Query("SELECT plan_key,expires_at FROM vip_entitlements WHERE user_id=? ORDER BY plan_key",i.Member.User.ID)
  if err!=nil{a.respond(i,"Não consegui consultar seu status VIP.",true);return}
- if !expiry.Valid{a.respond(i,"Seu VIP está ativo: **Vitalício**.",true);return}
- parsed,err:=time.Parse("2006-01-02 15:04:05",expiry.String)
- if err!=nil{parsed,err=time.Parse(time.RFC3339,expiry.String)}
- if err!=nil{a.respond(i,"Seu VIP está ativo, mas não consegui interpretar a validade salva.",true);return}
- if time.Now().After(parsed){a.respond(i,"Seu VIP expirou. Você pode renovar pelo painel.",true);return}
- a.respond(i,"Seu VIP está ativo até **"+parsed.UTC().Format("02/01/2006 15:04 UTC")+"**.",true)
+ defer rows.Close()
+ lines:=[]string{}
+ for rows.Next(){
+  var key string;var expiry sql.NullString
+  if rows.Scan(&key,&expiry)!=nil{continue}
+  plan,ok:=findPlan(a.db,key);name:=key;if ok{name=plan.Name}
+  if !expiry.Valid{lines=append(lines,"**"+name+"** — Vitalício");continue}
+  parsed,e:=time.Parse("2006-01-02 15:04:05",expiry.String);if e!=nil{parsed,e=time.Parse(time.RFC3339,expiry.String)}
+  if e!=nil{lines=append(lines,"**"+name+"** — validade não identificada");continue}
+  if time.Now().After(parsed){continue}
+  lines=append(lines,"**"+name+"** — até "+parsed.UTC().Format("02/01/2006 15:04 UTC"))
+ }
+ if err:=rows.Err();err!=nil{a.respond(i,"Erro ao consultar seus VIPs.",true);return}
+ if len(lines)==0{a.respond(i,"Você não possui VIP ativo no momento. Confira o painel para adquirir um plano.",true);return}
+ a.respond(i,"Seus VIPs ativos:\n"+strings.Join(lines,"\n"),true)
 }
