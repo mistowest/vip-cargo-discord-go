@@ -50,6 +50,7 @@ func (a *App) onInteraction(s *discordgo.Session,i *discordgo.InteractionCreate)
   if data.Name!="vip"||len(data.Options)==0{return}
   sub:=data.Options[0]
   switch sub.Name {
+  case "status":a.showVIPStatus(i)
   case "painel":
    if !a.isAdmin(i){a.respond(i,"Apenas administradores podem publicar o painel.",true);return}
    a.publishPanel(i)
