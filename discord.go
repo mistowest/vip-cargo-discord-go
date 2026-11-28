@@ -94,3 +94,7 @@ func (a *App) respond(i *discordgo.InteractionCreate,msg string,ephemeral bool) 
  flags:=0;if ephemeral{flags=discordgo.MessageFlagsEphemeral}
  _=a.session.InteractionRespond(i.Interaction,&discordgo.InteractionResponse{Type:discordgo.InteractionResponseChannelMessageWithSource,Data:&discordgo.InteractionResponseData{Content:msg,Flags:flags}})
 }
+
+func (a *App) editPurchaseResponse(i *discordgo.InteractionCreate,msg string) {
+ _,_=a.session.InteractionResponseEdit(i.Interaction,&discordgo.WebhookEdit{Content:&msg})
+}
