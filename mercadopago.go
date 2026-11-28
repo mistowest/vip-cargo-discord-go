@@ -20,8 +20,7 @@ func newPaymentReference(userID,planKey string) (string,error) {
 }
 func (a *App) startPurchase(i *discordgo.InteractionCreate,key string) {
  if i.Member==nil||i.Member.User==nil{a.respond(i,"Não consegui identificar sua conta Discord.",true);return}
- var plan *Plan
- for n:=range defaultPlans{if defaultPlans[n].Key==key{plan=&defaultPlans[n];break}}
+ planValue,ok:=findPlan(a.db,key);var plan *Plan;if ok{plan=&planValue}
  if plan==nil{a.respond(i,"Plano inválido.",true);return}
  if a.cfg.MercadoPagoToken==""{a.respond(i,"Mercado Pago ainda não foi configurado.",true);return}
  ref,err:=newPaymentReference(i.Member.User.ID,plan.Key);if err!=nil{a.respond(i,"Não consegui iniciar a compra. Tente novamente.",true);return}
