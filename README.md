@@ -9,7 +9,8 @@ Bot de venda e renovação de cargos VIP para Discord em Go, com Mercado Pago Ch
 - Polling de pagamentos: valida status aprovado, referência, moeda BRL e valor esperado antes de conceder cargo.
 - Entrega do cargo com tentativas automáticas caso o Discord esteja temporariamente indisponível.
 - DM de confirmação após a entrega do cargo.
-- Cada plano concede um cargo Discord próprio; o mesmo usuário pode ter vários VIPs simultaneamente.\n- VIP temporário com renovação somando ao prazo vigente por plano; VIP vitalício sem expiração.
+- Cada plano concede um cargo Discord próprio; o mesmo usuário pode ter vários VIPs simultaneamente.
+- VIP temporário com renovação somando ao prazo vigente por plano; VIP vitalício sem expiração.
 - Remoção automática de cargo expirado e timeout de pagamentos pendentes.
 - SQLite persistente; sem webhook, painel web ou serviços adicionais.
 
@@ -58,7 +59,10 @@ Depois de alterar qualquer configuração, execute `/vip painel` para atualizar 
 - `DISCORD_GUILD_ID`: servidor para registro imediato dos comandos slash.
 - `DISCORD_ADMIN_ROLE_ID`: cargo administrativo opcional.
 - `MP_ACCESS_TOKEN`: Access Token do Mercado Pago.
-- `VIP_ROLE_MONTHLY_ID`: cargo do plano mensal.\n- `VIP_ROLE_QUARTERLY_ID`: cargo do plano trimestral.\n- `VIP_ROLE_ANNUAL_ID`: cargo do plano anual.\n- `VIP_ROLE_LIFETIME_ID`: cargo do plano vitalício.
+- `VIP_ROLE_MONTHLY_ID`: cargo do plano mensal.
+- `VIP_ROLE_QUARTERLY_ID`: cargo do plano trimestral.
+- `VIP_ROLE_ANNUAL_ID`: cargo do plano anual.
+- `VIP_ROLE_LIFETIME_ID`: cargo do plano vitalício.
 - `VIP_CHANNEL_ID`: canal inicial do painel.
 - `DATABASE_PATH`: arquivo SQLite (padrão `./data/vip.db`).
 - `POLL_INTERVAL`: intervalo de consulta (padrão 10s).
