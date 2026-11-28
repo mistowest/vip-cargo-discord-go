@@ -17,6 +17,7 @@ func initDB(db *sql.DB) error {
  user_id TEXT NOT NULL,
  plan_key TEXT NOT NULL,
  status TEXT NOT NULL DEFAULT 'pending',
+ role_granted INTEGER NOT NULL DEFAULT 0,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
  )`,
  `CREATE TABLE IF NOT EXISTS vip_members (user_id TEXT PRIMARY KEY, expires_at DATETIME)`,
@@ -24,6 +25,7 @@ func initDB(db *sql.DB) error {
  for _,q:=range stmts {if _,err:=db.Exec(q);err!=nil{return err}}
  // Upgrade databases created by earlier versions.
  _,_ = db.Exec("ALTER TABLE payments ADD COLUMN external_reference TEXT")
+ _,_ = db.Exec("ALTER TABLE payments ADD COLUMN role_granted INTEGER NOT NULL DEFAULT 0")
  _,_ = db.Exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_external_reference ON payments(external_reference)")
  _,_ = db.Exec("CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status)")
  return nil
