@@ -39,7 +39,7 @@ func (a *App) checkPayment(rowID int64,userID,planKey,ref string) {
  resp,err:=(&http.Client{Timeout:12*time.Second}).Do(req);if err!=nil{return};defer resp.Body.Close()
  if resp.StatusCode!=http.StatusOK{return}
  var result paymentSearchResult;if json.NewDecoder(resp.Body).Decode(&result)!=nil{return}
- var plan *Plan;for n:=range defaultPlans{if defaultPlans[n].Key==planKey{plan=&defaultPlans[n];break}};if plan==nil{return}
+ planValue,ok:=findPlan(a.db,planKey);if !ok{return};plan:=&planValue
  for _,pay:=range result.Results {
   if pay.Status!="approved"||pay.ExternalReference!=ref||pay.CurrencyID!="BRL"||pay.TransactionAmount!=float64(plan.PriceCents)/100{continue}
   a.activatePayment(rowID,userID,planKey,fmt.Sprint(pay.ID));return
@@ -49,7 +49,7 @@ func (a *App) activatePayment(rowID int64,userID,planKey,paymentID string) {
  tx,err:=a.db.Begin();if err!=nil{return};defer tx.Rollback()
  res,err:=tx.Exec("UPDATE payments SET status='approved',payment_id=? WHERE id=? AND status='pending'",paymentID,rowID);if err!=nil{return}
  changed,_:=res.RowsAffected();if changed==0{return}
- var days int;for _,p:=range defaultPlans{if p.Key==planKey{days=p.Days;break}}
+ plan,ok:=findPlan(a.db,planKey);if !ok{return};days:=plan.Days
  if days==0 {
   _,err=tx.Exec("INSERT INTO vip_members(user_id,expires_at) VALUES(?,NULL) ON CONFLICT(user_id) DO UPDATE SET expires_at=NULL",userID)
  } else {
