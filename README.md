@@ -47,7 +47,9 @@ go run .
 - `/vip titulo texto:<texto>`: título.
 - `/vip canal canal:<canal>`: canal da vitrine.
 - `/vip imagem url:<https-url>`: banner.
-- `/vip plano`: editar nome, descrição, preço promocional e preço original.
+- `/vip plano`: editar nome, descrição, preços e duração (0 dias = vitalício).
+- `/vip imagem url:<https-url>`: banner do painel.
+- `/vip status`: consultar seu próprio acesso VIP.
 
 Depois de alterar qualquer configuração, execute `/vip painel` para atualizar a mensagem do painel.
 
