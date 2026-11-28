@@ -26,6 +26,7 @@ func (a *App) startPurchase(i *discordgo.InteractionCreate,key string) {
  if i.Member==nil||i.Member.User==nil{a.editPurchaseResponse(i,"Não consegui identificar sua conta Discord.");return}
  planValue,ok:=findPlan(a.db,key);var plan *Plan;if ok{plan=&planValue}
  if plan==nil{a.editPurchaseResponse(i,"Plano inválido.");return}
+ if a.cfg.VIPRoleIDs[plan.Key]==""{a.editPurchaseResponse(i,"Este plano ainda não tem um cargo VIP configurado. Avise a administração.");return}
  if a.cfg.MercadoPagoToken==""{a.editPurchaseResponse(i,"Mercado Pago ainda não foi configurado.");return}
  ref,idempotencyKey,err:=newPaymentReference(i.Member.User.ID,plan.Key);if err!=nil{a.editPurchaseResponse(i,"Não consegui iniciar a compra. Tente novamente.");return}
  result,err:=a.db.Exec("INSERT INTO payments(external_reference,user_id,plan_key,status) VALUES(?,?,?,'pending')",ref,i.Member.User.ID,plan.Key)
