@@ -2,6 +2,7 @@ package main
 
 import (
  "fmt"
+ "net/url"
  "strings"
 
  "github.com/bwmarrin/discordgo"
@@ -15,13 +16,14 @@ func (a *App) registerCommands() error {
  desc:=opt(discordgo.ApplicationCommandOptionSubCommand,"descricao","Alterar a descrição do painel",false);desc.Options=[]*discordgo.ApplicationCommandOption{opt(discordgo.ApplicationCommandOptionString,"texto","Nova descrição",true)}
  title:=opt(discordgo.ApplicationCommandOptionSubCommand,"titulo","Alterar o título do painel",false);title.Options=[]*discordgo.ApplicationCommandOption{opt(discordgo.ApplicationCommandOptionString,"texto","Novo título",true)}
  channel:=opt(discordgo.ApplicationCommandOptionSubCommand,"canal","Definir o canal do painel",false);ch:=opt(discordgo.ApplicationCommandOptionChannel,"canal","Canal de texto para o painel",true);ch.ChannelTypes=[]discordgo.ChannelType{discordgo.ChannelTypeGuildText};channel.Options=[]*discordgo.ApplicationCommandOption{ch}
+ imageCmd:=opt(discordgo.ApplicationCommandOptionSubCommand,"imagem","Definir banner/imagem do painel",false);imageCmd.Options=[]*discordgo.ApplicationCommandOption{opt(discordgo.ApplicationCommandOptionString,"url","URL HTTPS da imagem",true)}
  plan:=opt(discordgo.ApplicationCommandOptionSubCommand,"plano","Editar nome, descrição e preços de um plano",false)
  nameOpt:=opt(discordgo.ApplicationCommandOptionString,"nome","Nome exibido no painel",false)
  planDesc:=opt(discordgo.ApplicationCommandOptionString,"descricao","Descrição do plano",false)
  price:=opt(discordgo.ApplicationCommandOptionNumber,"preco","Preço promocional em reais",false)
  original:=opt(discordgo.ApplicationCommandOptionNumber,"preco_original","Preço original em reais",false)
  plan.Options=[]*discordgo.ApplicationCommandOption{planOpt,nameOpt,planDesc,price,original}
- cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,desc,title,channel,plan}}
+ cmd:=&discordgo.ApplicationCommand{Name:"vip",Description:"Painel e planos VIP",Options:[]*discordgo.ApplicationCommandOption{panel,desc,title,channel,imageCmd,plan}}
  _,err:=a.session.ApplicationCommandCreate(a.session.State.User.ID,a.cfg.GuildID,cmd);return err
 }
 func (a *App) onInteraction(s *discordgo.Session,i *discordgo.InteractionCreate) {
@@ -30,7 +32,7 @@ func (a *App) onInteraction(s *discordgo.Session,i *discordgo.InteractionCreate)
   data:=i.ApplicationCommandData();if data.Name!="vip"||len(data.Options)==0{return}
   sub:=data.Options[0];switch sub.Name {
   case "painel":if !a.isAdmin(i){a.respond(i,"Apenas administradores podem publicar o painel.",true);return};a.publishPanel(i)
-  case "descricao","titulo","canal","plano":
+  case "descricao","titulo","canal","imagem","plano":
    if !a.isAdmin(i){a.respond(i,"Apenas administradores podem configurar o painel.",true);return}
    a.configurePanel(i,sub)
   }
@@ -70,7 +72,7 @@ func (a *App) configurePanel(i *discordgo.InteractionCreate,sub *discordgo.Appli
 }
 func (a *App) publishPanel(i *discordgo.InteractionCreate) {
  desc:=setting(a.db,"panel_description","Escolha seu plano VIP e conclua o pagamento com segurança pelo Mercado Pago.")
- embed:=&discordgo.MessageEmbed{Title:setting(a.db,"panel_title","Planos VIP"),Description:desc,Color:0x6D4AFF}
+ embed:=&discordgo.MessageEmbed{Title:setting(a.db,"panel_title","Planos VIP"),Description:desc,Color:0x6D4AFF}\n if imageURL:=setting(a.db,"panel_image","");imageURL!=""{embed.Image=&discordgo.MessageEmbedImage{URL:imageURL}}
  plans:=plansFromDB(a.db)
  for _,p:=range plans{embed.Fields=append(embed.Fields,&discordgo.MessageEmbedField{Name:p.Name,Value:fmt.Sprintf("~~%s~~ **%s**\n%s",money(p.OriginalCents),money(p.PriceCents),p.Description),Inline:false})}
  comps:=[]discordgo.MessageComponent{}
