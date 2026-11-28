@@ -22,6 +22,7 @@ func plansFromDB(db *sql.DB) []Plan {
   out[i].Description=setting(db,key+"description",out[i].Description)
   if n,e:=strconv.Atoi(setting(db,key+"price",""));e==nil&&n>0{out[i].PriceCents=n}
   if n,e:=strconv.Atoi(setting(db,key+"original",""));e==nil&&n>0{out[i].OriginalCents=n}
+  if n,e:=strconv.Atoi(setting(db,key+"days",""));e==nil&&n>=0{out[i].Days=n}
  }
  return out
 }
