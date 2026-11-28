@@ -9,7 +9,7 @@ Bot de venda e renovação de cargos VIP para Discord em Go, com Mercado Pago Ch
 - Polling de pagamentos: valida status aprovado, referência, moeda BRL e valor esperado antes de conceder cargo.
 - Entrega do cargo com tentativas automáticas caso o Discord esteja temporariamente indisponível.
 - DM de confirmação após a entrega do cargo.
-- VIP temporário com renovação somando ao prazo vigente; VIP vitalício sem expiração.
+- Cada plano concede um cargo Discord próprio; o mesmo usuário pode ter vários VIPs simultaneamente.\n- VIP temporário com renovação somando ao prazo vigente por plano; VIP vitalício sem expiração.
 - Remoção automática de cargo expirado e timeout de pagamentos pendentes.
 - SQLite persistente; sem webhook, painel web ou serviços adicionais.
 
@@ -25,7 +25,7 @@ Os preços são editáveis pelo comando `/vip plano`.
 
 ## Configuração
 1. Copie `.env.example` para `.env`.
-2. Preencha `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_ADMIN_ROLE_ID`, `MP_ACCESS_TOKEN`, `VIP_ROLE_ID` e `VIP_CHANNEL_ID`.
+2. Preencha `DISCORD_TOKEN`, `DISCORD_GUILD_ID`, `DISCORD_ADMIN_ROLE_ID`, `MP_ACCESS_TOKEN`, os quatro IDs de cargo VIP (`VIP_ROLE_MONTHLY_ID`, `VIP_ROLE_QUARTERLY_ID`, `VIP_ROLE_ANNUAL_ID`, `VIP_ROLE_LIFETIME_ID`) e `VIP_CHANNEL_ID`.
 3. Dê ao bot as permissões **Manage Roles**, **Send Messages**, **Embed Links** e **Use Application Commands**. Coloque o cargo do bot acima do cargo VIP.
 4. Inicie com Docker Compose:
 
@@ -58,7 +58,7 @@ Depois de alterar qualquer configuração, execute `/vip painel` para atualizar 
 - `DISCORD_GUILD_ID`: servidor para registro imediato dos comandos slash.
 - `DISCORD_ADMIN_ROLE_ID`: cargo administrativo opcional.
 - `MP_ACCESS_TOKEN`: Access Token do Mercado Pago.
-- `VIP_ROLE_ID`: cargo concedido.
+- `VIP_ROLE_MONTHLY_ID`: cargo do plano mensal.\n- `VIP_ROLE_QUARTERLY_ID`: cargo do plano trimestral.\n- `VIP_ROLE_ANNUAL_ID`: cargo do plano anual.\n- `VIP_ROLE_LIFETIME_ID`: cargo do plano vitalício.
 - `VIP_CHANNEL_ID`: canal inicial do painel.
 - `DATABASE_PATH`: arquivo SQLite (padrão `./data/vip.db`).
 - `POLL_INTERVAL`: intervalo de consulta (padrão 10s).
