@@ -10,7 +10,7 @@ Bot de venda e renovação de cargos VIP para Discord em Go, com Mercado Pago Ch
 - Entrega do cargo com tentativas automáticas caso o Discord esteja temporariamente indisponível.
 - DM de confirmação após a entrega do cargo.
 - Cada plano concede um cargo Discord próprio; o mesmo usuário pode ter vários VIPs simultaneamente.
-- Renovação soma o prazo vigente do mesmo plano.
+- Planos acumulativos: comprar trimestral enquanto o mensal está ativo concede também o cargo trimestral; cada cargo tem sua própria validade.\n- Renovação soma o prazo vigente do mesmo plano. Ao expirar um plano, o bot remove apenas o cargo daquele plano, mantendo os outros cargos VIP ativos.
 - Remoção automática de cargos expirados e timeout de pagamentos pendentes.
 - SQLite persistente; sem webhook, painel web ou serviços adicionais.
 
